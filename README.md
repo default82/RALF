@@ -36,7 +36,7 @@ Der erste spezifizierte RALF-native Database Consumer ist **RALF Core**. Seine e
 
 Externe Anwendungen wie Gitea oder optional OpenBao können eigene Allocations mit nativen Datenbankzugriffen erhalten; sie verwenden ConversationRepository nicht. Referenzstandard ist eine logische Datenbank mit eigenen Identitäten pro Consumer. Die verbindliche externe Secrets-Wurzel ist `/secrets`; im Repository stehen ausschließlich nicht geheime Referenzen, und `secrets/` bleibt ausgeschlossen.
 
-Der read-only Deploymentplaner wird durch einen getrennten, hashgebundenen Host-/Gast-Provisionierungspfad ergänzt. Der Code ist ausschließlich mit lokalen Fakes und temporären Dateisystemen geprüft; es wurden weder PostgreSQL noch ein LXC oder reale Datenbankobjekte angelegt.
+Der read-only Deploymentplaner wird durch einen getrennten, hashgebundenen Host-/Gast-Provisionierungspfad ergänzt. Dieser allgemeinere Pfad bleibt ausschließlich mit lokalen Fakes und temporären Dateisystemen geprüft.
 
 Provider 001 beschreibt PostgreSQL als konkrete Referenz hinter dem providerneutralen Vertrag. Das erste deployment-spezifische Profil wählt PostgreSQL Major 18 und die gemeinsame Providerinstanz `postgresql-main`. Ihr initial dokumentierter Minor-Stand ist 18.4; installiert wird später die dann neueste stabile 18.x-Minor-Version. Ein automatischer Wechsel auf PostgreSQL 19 ist ausgeschlossen.
 
@@ -58,6 +58,12 @@ Der getrennte Deploypfad verlangt `PLAN_READY`, eine ausdrückliche Nutzerfreiga
 
 Die Erstprovisionierung bestätigt nur `provider_status = ready` und `allocation_configuration = verified`. Bis ein realer Consumer aus seinem freigegebenen Netz TLS/SCRAM erfolgreich nachweist, bleibt `allocation_readiness = consumer_validation_pending`.
 
-Es gibt weiterhin keine reale Deploymentkonfiguration und keine Infrastrukturmutation. Nach Review und Merge wird als nächster Schritt die Konfiguration kontrolliert unter `/secrets` angelegt und genau ein realer read-only Plan geprüft. Ein Apply benötigt danach eine neue, ausdrückliche Freigabe des konkreten Hashs. PostgreSQL ist weiterhin nicht installiert.
+## Realer PostgreSQL-Grundzustand
+
+Ein bewusst einfacher, einmaliger Bootstrap hat auf dem Referenzhost VMID 101 als unprivilegierten Ubuntu-26.04-LXC `postgresql-main` angelegt. PostgreSQL 18.4 aus den offiziellen Ubuntu-Quellen läuft ausschließlich auf Loopback. Die vier lokalen Datenbanken `gitea`, `openbao`, `semaphore` und `nodered` besitzen jeweils eine eigene LOGIN-Anwendungsrolle, eine getrennte NOLOGIN-Eigentümerrolle und ein ausschließlich unter `/secrets` gespeichertes Kennwort. Lokale SCRAM-Anmeldung, Schreiben in der eigenen Datenbank und die Ablehnung fremder Allocations wurden geprüft.
+
+Der konkrete One-shot-Pfad ist in [`scripts/bootstrap-postgresql-main-simple.sh`](scripts/bootstrap-postgresql-main-simple.sh) festgehalten. Er ist kein Reparaturwerkzeug und keine allgemeine Installerplattform; ein erneuter Lauf gegen den vorhandenen Zustand bricht im Preflight ab.
+
+Noch zurückgestellt sind die statische Provideradresse, der DNS-Eintrag, TLS, Remote-HBA-Regeln, Consumer-Anbindungen und Backups. Der aktuell laufende LXC verwendet DHCP, und PostgreSQL ist nicht aus dem Netz erreichbar.
 
 RALF entsteht transparent durch Vibe Coding: Menschen bestimmen Ziele, Entscheidungen und Grenzen; Coding-Agenten unterstützen die Umsetzung in kleinen, überprüfbaren Schritten.

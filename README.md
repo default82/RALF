@@ -82,9 +82,9 @@ RALF ordnet Systeme im bestehenden Netz `10.10.0.0/16` nach ihrer Hauptfunktion 
 | 120 | Spiele |
 | 200 | Funktionale VMs |
 
-Die zwischenzeitlich erwogenen Adressen `10.10.210.x` sind verworfen. Die vier Datenbanken besitzen keine eigenen IP-Adressen. Für spätere Anwendungscontainer sind vorläufig OpenBao auf `10.10.30.10/16`, Gitea auf `10.10.40.10/16`, Semaphore auf `10.10.100.10/16` und Node-RED auf `10.10.100.20/16` eingeordnet; diese Systeme sind noch nicht konfiguriert.
+Die zwischenzeitlich erwogenen Adressen `10.10.210.x` sind verworfen. Die vier Datenbanken besitzen keine eigenen IP-Adressen. OpenBao läuft auf `10.10.30.10/16`, Gitea auf `10.10.40.10/16` und Semaphore auf `10.10.100.10/16`; Node-RED bleibt vorläufig auf `10.10.100.20/16` eingeordnet und ist noch nicht konfiguriert.
 
-Noch zurückgestellt sind DNS-Einträge, allgemeine oder weitere Consumer-Anbindungen und Backups. PostgreSQL ist trotz der statischen LXC-Adresse nicht allgemein aus dem Netz erreichbar; ausschließlich OpenBao und Gitea erhalten jeweils ihre nachfolgend beschriebenen, eng begrenzten TLS-/SCRAM-Freigaben.
+Noch zurückgestellt sind DNS-Einträge, allgemeine oder weitere Consumer-Anbindungen und Backups. PostgreSQL ist trotz der statischen LXC-Adresse nicht allgemein aus dem Netz erreichbar; ausschließlich OpenBao, Gitea und Semaphore erhalten jeweils ihre nachfolgend beschriebenen, eng begrenzten TLS-/SCRAM-Freigaben.
 
 ## Realer OpenBao-Grundzustand
 
@@ -101,5 +101,13 @@ VMID 103 läuft als unprivilegierter Ubuntu-26.04-LXC `gitea` auf `10.10.40.10/1
 Der Dienst ist aktiviert und gesund, einschließlich erfolgreichem Datenbankcheck unter `/api/healthz`. HTTP bindet ausschließlich an `127.0.0.1:3000`. Datenbankkennwort, Laufzeit-Secrets, OAuth2-JWT-Secret und initiales Administratorpasswort liegen unter `/secrets`; das Repository enthält keine Secretwerte. Der vollständige Fresh-Install-One-shot-Pfad steht in [`scripts/bootstrap-gitea-simple.sh`](scripts/bootstrap-gitea-simple.sh) und ist kein Recovery-, Upgrade- oder allgemeines Installationswerkzeug.
 
 LAN-Zugriff, DNS, Caddy oder OPNsense, Listener-TLS, PostgreSQL `verify-full`, Gitea-SSH, Git LFS, Actions, E-Mail, SSO und Backups bleiben zurückgestellt.
+
+## Realer Semaphore-Grundzustand
+
+VMID 104 läuft als unprivilegierter Ubuntu-26.04-LXC `semaphore` auf `10.10.100.10/16`. Semaphore UI 2.19.7 verwendet ausschließlich seine PostgreSQL-Allocation `semaphore` per TLS und SCRAM-SHA-256. Das Schema ist vollständig migriert; der initiale Administrator `semaphore-admin` ist vorhanden. Ansible Core und Git sind im LXC installiert.
+
+Der Dienst ist aktiviert und HTTP bindet ausschließlich an `127.0.0.1:3000`. Datenbankkennwort, Laufzeitschlüssel und initiales Administratorpasswort liegen unter `/secrets`; das Repository enthält keine Secretwerte. Der vollständige Fresh-Install-One-shot-Pfad steht in [`scripts/bootstrap-semaphore-simple.sh`](scripts/bootstrap-semaphore-simple.sh) und ist kein Recovery-, Upgrade- oder allgemeines Installationswerkzeug.
+
+LAN-Zugriff, DNS, Caddy oder OPNsense, Listener-TLS, PostgreSQL `verify-full`, OIDC oder LDAP, OpenBao-Integration, Remote Runner, Projekte, Inventare, Playbooks und Backups bleiben zurückgestellt.
 
 RALF entsteht transparent durch Vibe Coding: Menschen bestimmen Ziele, Entscheidungen und Grenzen; Coding-Agenten unterstützen die Umsetzung in kleinen, überprüfbaren Schritten.

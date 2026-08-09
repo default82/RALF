@@ -84,6 +84,14 @@ RALF ordnet Systeme im bestehenden Netz `10.10.0.0/16` nach ihrer Hauptfunktion 
 
 Die zwischenzeitlich erwogenen Adressen `10.10.210.x` sind verworfen. Die vier Datenbanken besitzen keine eigenen IP-Adressen. Für spätere Anwendungscontainer sind vorläufig OpenBao auf `10.10.30.10/16`, Gitea auf `10.10.40.10/16`, Semaphore auf `10.10.100.10/16` und Node-RED auf `10.10.100.20/16` eingeordnet; diese Systeme sind noch nicht konfiguriert.
 
-Noch zurückgestellt sind der DNS-Eintrag, TLS, Remote-HBA-Regeln, Consumer-Anbindungen und Backups. PostgreSQL ist trotz der statischen LXC-Adresse weiterhin nicht aus dem Netz erreichbar.
+Noch zurückgestellt sind der DNS-Eintrag, allgemeine oder weitere Consumer-Anbindungen und Backups. PostgreSQL ist trotz der statischen LXC-Adresse nicht allgemein aus dem Netz erreichbar; ausschließlich OpenBao erhält die nachfolgend beschriebene, eng begrenzte TLS-/SCRAM-Freigabe.
+
+## Realer OpenBao-Grundzustand
+
+VMID 102 läuft als unprivilegierter Ubuntu-26.04-LXC `openbao` auf `10.10.30.10/16`. OpenBao 2.6.1 verwendet die isolierte PostgreSQL-Allocation `openbao` auf `postgresql-main`; nur diese Allocation ist per TLS und SCRAM-SHA-256 für den OpenBao-LXC freigegeben. API und Weboberfläche binden weiterhin ausschließlich an `127.0.0.1:8200`.
+
+OpenBao wurde einmalig mit fünf Unseal-Schlüsseln und einem Schwellwert von drei initialisiert, nach einem kontrollierten Dienstneustart erneut unsealed und gegen den persistenten PostgreSQL-Stand geprüft. Die fünf Unseal-Schlüssel und das initiale Root-Token liegen ausschließlich unter `/secrets/openbao/bootstrap` und werden nicht im Repository geführt. Der konkrete One-shot-Pfad ist in [`scripts/bootstrap-openbao-simple.sh`](scripts/bootstrap-openbao-simple.sh) dokumentiert und darf nicht als Reparatur- oder Upgradewerkzeug gegen den vorhandenen Zustand ausgeführt werden.
+
+Externe Erreichbarkeit, Listener-TLS, DNS, Caddy oder OPNsense, Auto-Unseal, Authentifizierung, Policies, Audit, Backups und Hochverfügbarkeit bleiben ausdrücklich zurückgestellt.
 
 RALF entsteht transparent durch Vibe Coding: Menschen bestimmen Ziele, Entscheidungen und Grenzen; Coding-Agenten unterstützen die Umsetzung in kleinen, überprüfbaren Schritten.

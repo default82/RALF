@@ -1,0 +1,11 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #111827; color: #e5e7eb; }
+body { margin: 0; }
+main { max-width: 54rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+a { color: #93c5fd; }
+form { display: grid; gap: .75rem; margin: 1.5rem 0; }
+textarea { min-height: 7rem; padding: .75rem; background: #1f2937; color: inherit; border: 1px solid #4b5563; border-radius: .5rem; }
+button { width: fit-content; padding: .6rem 1rem; border: 0; border-radius: .5rem; background: #2563eb; color: white; font-weight: 700; }
+.messages { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.messages li { padding: 1rem; border-radius: .75rem; background: #1f2937; }
+.messages li.assistant { border-left: .25rem solid #60a5fa; }
+.messages p { white-space: pre-wrap; margin-bottom: 0; }

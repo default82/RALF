@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{{ conversation.title or 'Unterhaltung' }} · RALF</title><link rel="stylesheet" href="{{ url_for('static', filename='ralf.css') }}"></head>
+<body><main><nav><a href="{{ url_for('index') }}">← Unterhaltungen</a></nav><h1>{{ conversation.title or conversation.id }}</h1>
+<ol class="messages">{% for message in messages %}<li class="{{ message.role }}"><strong>{{ 'Du' if message.role == 'user' else 'RALF' }}</strong><p>{{ message.content }}</p></li>{% endfor %}</ol>
+<form method="post" action="{{ url_for('append_message', conversation_id=conversation.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label for="message">Nachricht</label><textarea id="message" name="message" required maxlength="16000"></textarea><button type="submit">Senden</button></form></main></body></html>

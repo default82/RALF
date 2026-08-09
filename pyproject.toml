@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ralf-core"
+version = "0.1.0"
+description = "Minimal local conversation core for RALF"
+requires-python = ">=3.11"
+dependencies = [
+  "Flask==3.1.3",
+  "Gunicorn==26.0.0",
+  "psycopg[binary]==3.3.4",
+]
+
+[project.scripts]
+ralf = "ralf_core.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ralf_core = ["templates/*.html", "static/*.css"]

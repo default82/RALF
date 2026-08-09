@@ -4,6 +4,7 @@ import json
 import re
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from .config import ModelConfig
 
@@ -34,25 +35,34 @@ class ModelClient:
 
     def health(self) -> bool:
         try:
-            request = urllib.request.Request(self.config.base_url + "/health")
+            request = urllib.request.Request(self._health_url(), headers=self._headers())
             with urllib.request.urlopen(request, timeout=10) as response:
                 return response.status == 200
-        except (OSError, urllib.error.URLError):
+        except (OSError, UnicodeError, ValueError, urllib.error.URLError):
             return False
 
     def complete(self, system_prompt: str, messages: list[dict[str, str]]) -> str:
-        payload = json.dumps({
+        request_payload = {
             "model": self.config.model,
             "messages": [{"role": "system", "content": system_prompt}, *messages],
             "max_tokens": self.config.max_tokens,
             "temperature": self.config.temperature,
             "top_p": self.config.top_p,
             "stream": False,
-        }).encode("utf-8")
+        }
+        if self.config.top_k is not None:
+            request_payload["top_k"] = self.config.top_k
+        if self.config.min_p is not None:
+            request_payload["min_p"] = self.config.min_p
+        if self.config.thinking is not None:
+            request_payload["chat_template_kwargs"] = {
+                "enable_thinking": self.config.thinking,
+            }
+        payload = json.dumps(request_payload).encode("utf-8")
         request = urllib.request.Request(
-            self.config.base_url + "/v1/chat/completions",
+            self._chat_url(),
             data=payload,
-            headers={"Content-Type": "application/json"},
+            headers=self._headers(content_type=True),
             method="POST",
         )
         try:
@@ -69,9 +79,34 @@ class ModelClient:
             choices = decoded["choices"]
             if len(choices) != 1:
                 raise ValueError
-            content = choices[0]["message"]["content"]
+            message = choices[0]["message"]
+            if message.get("tool_calls"):
+                raise ValueError
+            content = message["content"]
             if not isinstance(content, str):
                 raise ValueError
         except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
             raise ModelError("invalid model response") from error
         return visible_answer(content)
+
+    def _chat_url(self) -> str:
+        suffix = "/chat/completions" if self.config.base_url.endswith("/v1") else "/v1/chat/completions"
+        return self.config.base_url + suffix
+
+    def _health_url(self) -> str:
+        base_url = self.config.base_url[:-3] if self.config.base_url.endswith("/v1") else self.config.base_url
+        return base_url + "/health"
+
+    def _headers(self, *, content_type: bool = False) -> dict[str, str]:
+        headers = {"Content-Type": "application/json"} if content_type else {}
+        if self.config.api_key_file is not None:
+            key = _read_api_key(self.config.api_key_file)
+            headers["Authorization"] = f"Bearer {key}"
+        return headers
+
+
+def _read_api_key(path: Path) -> str:
+    value = path.read_text(encoding="ascii").strip()
+    if not value or any(character.isspace() for character in value):
+        raise ValueError("invalid model API key file")
+    return value

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ralf-core"
-version = "0.1.0"
+version = "0.2.0"
 description = "Minimal local conversation core for RALF"
 requires-python = ">=3.11"
 dependencies = [

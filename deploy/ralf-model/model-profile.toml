@@ -1,0 +1,37 @@
+schema_version = 1
+
+[main]
+runtime = "vllm"
+model_id = "Qwen/Qwen3-30B-A3B-GPTQ-Int4"
+served_model_name = "ralf-main"
+status = "active"
+quantization = "gptq-int4"
+thinking_default = false
+max_model_len = 8192
+max_num_seqs = 1
+
+[memory.embedding]
+model_id = "Qwen/Qwen3-Embedding-0.6B"
+status = "selected_not_installed"
+
+[memory.reranker]
+model_id = "Qwen/Qwen3-Reranker-0.6B"
+status = "selected_not_installed"
+
+[upgrade_candidate]
+base_model_id = "Qwen/Qwen3.6-27B"
+target_quantization = "q4"
+artifact_status = "not_selected"
+required_test = "ralf-small-task-test"
+
+[capabilities]
+vision = false
+speech_input = false
+speech_output = false
+memory_retrieval = false
+lora = false
+unsloth = false
+
+[deferred]
+lora = "deferred"
+unsloth = "deferred"

@@ -38,6 +38,9 @@ class RouteTests(unittest.TestCase):
         health = self.client.get("/healthz", headers={"Host": "127.0.0.1:8090"})
         self.assertEqual(health.status_code, 200)
         self.assertEqual(health.json["core"], "ready")
+        self.assertEqual(health.json["version"], "0.2.0")
+        self.assertEqual(health.json["model_provider"], "openai_compatible")
+        self.assertFalse(health.json["vision_input"])
 
     def test_non_loopback_host_is_rejected(self):
         self.assertEqual(self.client.get("/", headers={"Host": "ralf.example"}).status_code, 400)

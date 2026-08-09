@@ -69,7 +69,7 @@ create_lxc() {
       --memory 8192 \
       --swap 2048 \
       --rootfs "$STORAGE:100" \
-      --net0 "name=eth0,bridge=$BRIDGE,ip=dhcp,type=veth,firewall=1" \
+      --net0 "name=eth0,bridge=$BRIDGE,ip=10.10.20.10/16,gw=10.10.0.1,type=veth,firewall=1" \
       --nameserver 10.10.0.1 \
       --onboot 1 \
       --start 0
@@ -87,7 +87,7 @@ create_lxc() {
   pct config "$VMID" | grep -Fxq 'rootfs: local-lvm:vm-101-disk-0,size=100G'
   pct config "$VMID" | grep -Fxq 'swap: 2048'
   pct config "$VMID" | grep -Fxq 'unprivileged: 1'
-  pct config "$VMID" | grep -Eq '^net0: name=eth0,bridge=vmbr0,firewall=1,.*ip=dhcp,type=veth$'
+  pct config "$VMID" | grep -Eq '^net0: name=eth0,bridge=vmbr0,firewall=1,gw=10\.10\.0\.1,hwaddr=[^,]+,ip=10\.10\.20\.10/16,type=veth$'
   [[ -z $(pct pending "$VMID" | sed -n '2,$p') ]] || die "new LXC has pending changes"
   [[ $(stat -c '%a' /var/lib/lxc/101) != 700 ]]
   [[ $(stat -c '%a' /var/lib/lxc/101/rootfs) != 700 ]]
@@ -102,7 +102,7 @@ start_and_check_guest() {
     state=$(pct exec "$VMID" -- systemctl is-system-running 2>/dev/null || true)
     ipv4=$(pct exec "$VMID" -- ip -o -4 address show dev eth0 scope global 2>/dev/null || true)
     route=$(pct exec "$VMID" -- ip -4 route show default 2>/dev/null || true)
-    if [[ $state == running && -n $ipv4 && -n $route ]]; then
+    if [[ $state == running && $ipv4 == *'10.10.20.10/16'* && $route == *'default via 10.10.0.1 '* ]]; then
       ready=1
       break
     fi

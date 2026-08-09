@@ -60,10 +60,30 @@ Die Erstprovisionierung bestätigt nur `provider_status = ready` und `allocation
 
 ## Realer PostgreSQL-Grundzustand
 
-Ein bewusst einfacher, einmaliger Bootstrap hat auf dem Referenzhost VMID 101 als unprivilegierten Ubuntu-26.04-LXC `postgresql-main` angelegt. PostgreSQL 18.4 aus den offiziellen Ubuntu-Quellen läuft ausschließlich auf Loopback. Die vier lokalen Datenbanken `gitea`, `openbao`, `semaphore` und `nodered` besitzen jeweils eine eigene LOGIN-Anwendungsrolle, eine getrennte NOLOGIN-Eigentümerrolle und ein ausschließlich unter `/secrets` gespeichertes Kennwort. Lokale SCRAM-Anmeldung, Schreiben in der eigenen Datenbank und die Ablehnung fremder Allocations wurden geprüft.
+Ein bewusst einfacher, einmaliger Bootstrap hat auf dem Referenzhost VMID 101 als unprivilegierten Ubuntu-26.04-LXC `postgresql-main` angelegt. Der LXC verwendet statisch `10.10.20.10/16` mit Gateway und DNS `10.10.0.1`. PostgreSQL 18.4 aus den offiziellen Ubuntu-Quellen läuft ausschließlich auf Loopback. Die vier lokalen Datenbanken `gitea`, `openbao`, `semaphore` und `nodered` besitzen jeweils eine eigene LOGIN-Anwendungsrolle, eine getrennte NOLOGIN-Eigentümerrolle und ein ausschließlich unter `/secrets` gespeichertes Kennwort. Lokale SCRAM-Anmeldung, Schreiben in der eigenen Datenbank und die Ablehnung fremder Allocations wurden geprüft.
 
 Der konkrete One-shot-Pfad ist in [`scripts/bootstrap-postgresql-main-simple.sh`](scripts/bootstrap-postgresql-main-simple.sh) festgehalten. Er ist kein Reparaturwerkzeug und keine allgemeine Installerplattform; ein erneuter Lauf gegen den vorhandenen Zustand bricht im Preflight ab.
 
-Noch zurückgestellt sind die statische Provideradresse, der DNS-Eintrag, TLS, Remote-HBA-Regeln, Consumer-Anbindungen und Backups. Der aktuell laufende LXC verwendet DHCP, und PostgreSQL ist nicht aus dem Netz erreichbar.
+RALF ordnet Systeme im bestehenden Netz `10.10.0.0/16` nach ihrer Hauptfunktion im dritten Oktett ein; das vierte Oktett bezeichnet die konkrete Instanz:
+
+| Drittes Oktett | Funktion |
+| ---: | --- |
+| 10 | Netzwerkdienste |
+| 20 | Datenbanken |
+| 30 | Backup und Sicherheit |
+| 40 | Web- und Verwaltungsoberflächen |
+| 50 | Verzeichnisdienste und Authentifizierung |
+| 60 | Medienserver und Verwaltung |
+| 70 | Dokumenten- und Wissensmanagement |
+| 80 | Monitoring und Logging |
+| 90 | Künstliche Intelligenz und Datenverarbeitung |
+| 100 | Automatisierung |
+| 110 | Kommunikation und Steuerung |
+| 120 | Spiele |
+| 200 | Funktionale VMs |
+
+Die zwischenzeitlich erwogenen Adressen `10.10.210.x` sind verworfen. Die vier Datenbanken besitzen keine eigenen IP-Adressen. Für spätere Anwendungscontainer sind vorläufig OpenBao auf `10.10.30.10/16`, Gitea auf `10.10.40.10/16`, Semaphore auf `10.10.100.10/16` und Node-RED auf `10.10.100.20/16` eingeordnet; diese Systeme sind noch nicht konfiguriert.
+
+Noch zurückgestellt sind der DNS-Eintrag, TLS, Remote-HBA-Regeln, Consumer-Anbindungen und Backups. PostgreSQL ist trotz der statischen LXC-Adresse weiterhin nicht aus dem Netz erreichbar.
 
 RALF entsteht transparent durch Vibe Coding: Menschen bestimmen Ziele, Entscheidungen und Grenzen; Coding-Agenten unterstützen die Umsetzung in kleinen, überprüfbaren Schritten.

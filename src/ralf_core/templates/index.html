@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>RALF</title><link rel="stylesheet" href="{{ url_for('static', filename='ralf.css') }}"></head>
+<body><main><h1>RALF</h1><p>Lokaler Assistent – Conversation Core 0.1</p>
+<form method="post" action="{{ url_for('new_conversation') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label for="message">Neue Unterhaltung</label><textarea id="message" name="message" required maxlength="16000"></textarea><button type="submit">Senden</button></form>
+<h2>Unterhaltungen</h2><ul>{% for item in conversations %}<li><a href="{{ url_for('conversation', conversation_id=item.id) }}">{{ item.title or item.id }}</a> · {{ item.message_count }} Nachrichten</li>{% else %}<li>Noch keine Unterhaltungen.</li>{% endfor %}</ul></main></body></html>

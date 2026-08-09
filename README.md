@@ -40,7 +40,7 @@ Der read-only Deploymentplaner wird durch einen getrennten, hashgebundenen Host-
 
 Provider 001 beschreibt PostgreSQL als konkrete Referenz hinter dem providerneutralen Vertrag. Das erste deployment-spezifische Profil wählt PostgreSQL Major 18 und die gemeinsame Providerinstanz `postgresql-main`. Ihr initial dokumentierter Minor-Stand ist 18.4; installiert wird später die dann neueste stabile 18.x-Minor-Version. Ein automatischer Wechsel auf PostgreSQL 19 ist ausgeschlossen.
 
-Für die erste Referenzinstallation sind vier isolierte Allocations ausgewählt: Gitea, OpenBao, Semaphore UI und Node-RED. RALF Core erhält noch keine Allocation. OpenBao verwendet in diesem Deployment bewusst PostgreSQL; Node-RED nutzt seine Allocation nur für relationale Flow-Anwendungsdaten, nicht automatisch als internen Speicher.
+Für die erste Referenzinstallation waren zunächst vier isolierte Allocations ausgewählt: Gitea, OpenBao, Semaphore UI und Node-RED. Der nun reale RALF-Core-Meilenstein ergänzt die fünfte Allocation `ralf`. OpenBao verwendet in diesem Deployment bewusst PostgreSQL; Node-RED nutzt seine Allocation nur für relationale Flow-Anwendungsdaten, nicht automatisch als internen Speicher.
 
 Der Planer liest die reale, nicht im Repository liegende Konfiguration ausschließlich aus `/secrets/database-service/providers/postgresql-main/deployment.toml`:
 
@@ -117,5 +117,15 @@ VMID 105 läuft als unprivilegierter Ubuntu-26.04-LXC `nodered` auf `10.10.100.2
 Der Dienst ist aktiviert und der authentifizierte Editor bindet ausschließlich an `127.0.0.1:1880`. Der initiale Administrator `nodered-admin` ist vorhanden, die PostgreSQL-Palette mit den Typen `postgreSQLConfig` und `postgresql` ist geladen, und `flows.json` enthält weiterhin eine leere Liste. Credential-Secret und initiales Administratorpasswort liegen unter `/secrets`; das Repository enthält keine Secretwerte. Der vollständige Fresh-Install-One-shot-Pfad steht in [`scripts/bootstrap-nodered-simple.sh`](scripts/bootstrap-nodered-simple.sh) und ist kein Recovery-, Upgrade- oder allgemeines Installationswerkzeug.
 
 LAN-Zugriff, DNS, Caddy oder OPNsense, Listener-TLS, PostgreSQL `verify-full`, vorkonfigurierte Datenbank-Flows, MQTT, Home Assistant, OpenBao-Integration, weitere Palette-Pakete und Backups bleiben zurückgestellt.
+
+## RALF Core 0.1
+
+VMID 100 läuft als unprivilegierter Ubuntu-26.04-LXC `ralf-standalone` auf `10.10.200.11/16`. Der bestehende Bootstrap-Statusdienst bleibt unverändert auf `127.0.0.1:8080`. RALF Core 0.1.0 ergänzt einen lokalen CPU-Modellserver auf `127.0.0.1:8081` und eine kleine serverseitig gerenderte Weboberfläche auf `127.0.0.1:8090`; keiner dieser Dienste besitzt eine LAN-Bindung.
+
+Die Modellruntime ist llama.cpp `b10332`. Sie verwendet das geprüfte Modell `Qwen3-4B-Q4_K_M.gguf` aus `Qwen/Qwen3-4B-GGUF` im CPU-Betrieb. Die genaue Runtime- und Modellbindung steht in [`deploy/ralf-core/model-runtime.lock.toml`](deploy/ralf-core/model-runtime.lock.toml).
+
+Conversation- und Message-Daten liegen in der eigenen PostgreSQL-Allocation `ralf`. Der Core greift ausschließlich per TLS und SCRAM-SHA-256 aus VMID 100 darauf zu. Ein realer, in der README inhaltlich nicht wiedergegebener Testdialog wurde gespeichert, nach genau einem Core-Dienstneustart wiedergefunden und erfolgreich fortgesetzt. CLI, Weboberfläche und Health-Endpunkt melden Datenbank und Modell als bereit.
+
+Der konkrete Fresh-Install-Pfad ist in [`scripts/bootstrap-ralf-core-simple.sh`](scripts/bootstrap-ralf-core-simple.sh) festgehalten. Das Skript ist weder Recovery- noch Upgradewerkzeug und darf nicht gegen den vorhandenen Zustand ausgeführt werden. RALF Core 0.1 kann ausschließlich sprechen sowie Conversation-Historie lesen und speichern. GPU-Beschleunigung, Tools, Skills, MCP, Langzeitgedächtnis, Vektorsuche, andere Dienste, LAN-Zugriff, DNS, TLS am Core und Backups bleiben zurückgestellt.
 
 RALF entsteht transparent durch Vibe Coding: Menschen bestimmen Ziele, Entscheidungen und Grenzen; Coding-Agenten unterstützen die Umsetzung in kleinen, überprüfbaren Schritten.

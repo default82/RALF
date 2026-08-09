@@ -1,0 +1,55 @@
+schema_version = 1
+model_id = "Qwen/Qwen3-30B-A3B-GPTQ-Int4"
+hugging_face_commit = "9b534e4318b7ebc3c961a839f13eb18b1833f441"
+architecture = "Qwen3MoeForCausalLM"
+quantization = "GPTQ 4-bit"
+license = "Apache-2.0"
+local_path = "/var/lib/ralf-model/models/qwen3-30b-a3b-gptq-int4/9b534e4318b7ebc3c961a839f13eb18b1833f441"
+current_symlink = "/var/lib/ralf-model/models/qwen3-30b-a3b-gptq-int4/current"
+file_count = 11
+total_bytes = 16949169425
+manifest_sha256 = "dc565f965df4074447f8bc3bb257b4b978d59ad618c3f246483c5e9dd2692fc7"
+
+[[files]]
+path = ".gitattributes"
+sha256 = "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930"
+
+[[files]]
+path = "LICENSE"
+sha256 = "5de36594c10839788a8c589443a8ef9d8b8d17c65a1b5807206ae037fc36c6bd"
+
+[[files]]
+path = "README.md"
+sha256 = "f6f8a413732e9218d75bb80cde4928d216f3e72d02cefb9fb46b5f626f1240fa"
+
+[[files]]
+path = "config.json"
+sha256 = "ed18d5379b0ee75113173cb684a0cad85559768b82c9dd1d5e5f6acb82ba741c"
+
+[[files]]
+path = "generation_config.json"
+sha256 = "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2"
+
+[[files]]
+path = "merges.txt"
+sha256 = "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+
+[[files]]
+path = "model.safetensors"
+sha256 = "1ad50ff713f7be134a479990e9d70472f5c8ab12e0745d824e25d22f389c8495"
+
+[[files]]
+path = "quantize_config.json"
+sha256 = "4fedb690e8386a507da62b7019ba1ba968744a50286a2af3a86741fc323749be"
+
+[[files]]
+path = "tokenizer.json"
+sha256 = "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+
+[[files]]
+path = "tokenizer_config.json"
+sha256 = "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+
+[[files]]
+path = "vocab.json"
+sha256 = "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"

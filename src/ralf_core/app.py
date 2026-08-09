@@ -7,6 +7,7 @@ import uuid
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 
 from .config import Config, load_config
+from . import __version__
 from .conversation import ConversationService
 from .database import Database
 from .model_client import ModelClient, ModelError
@@ -73,7 +74,14 @@ def create_app(config: Config | None = None, *, repository=None, model=None) -> 
             "database": "ready" if database_ready else "unavailable",
             "model": "ready" if model_ready else "unavailable",
             "conversations": repository.count(),
-            "version": "0.1.0",
+            "version": __version__,
+            "model_provider": config.model.provider,
+            "main_model": config.model.model,
+            "thinking_enabled": config.model.thinking is not False,
+            "vision_input": False,
+            "audio_input": False,
+            "speech_output": False,
+            "memory_retrieval": False,
         }
 
     @app.get("/healthz")

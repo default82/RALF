@@ -118,14 +118,16 @@ Der Dienst ist aktiviert und der authentifizierte Editor bindet ausschließlich 
 
 LAN-Zugriff, DNS, Caddy oder OPNsense, Listener-TLS, PostgreSQL `verify-full`, vorkonfigurierte Datenbank-Flows, MQTT, Home Assistant, OpenBao-Integration, weitere Palette-Pakete und Backups bleiben zurückgestellt.
 
-## RALF Core 0.1
+## RALF Core 0.2
 
-VMID 100 läuft als unprivilegierter Ubuntu-26.04-LXC `ralf-standalone` auf `10.10.200.11/16`. Der bestehende Bootstrap-Statusdienst bleibt unverändert auf `127.0.0.1:8080`. RALF Core 0.1.0 ergänzt einen lokalen CPU-Modellserver auf `127.0.0.1:8081` und eine kleine serverseitig gerenderte Weboberfläche auf `127.0.0.1:8090`; keiner dieser Dienste besitzt eine LAN-Bindung.
+VMID 100 läuft als unprivilegierter Ubuntu-26.04-LXC `ralf-standalone` auf `10.10.200.11/16`. Der bestehende Bootstrap-Statusdienst bleibt unverändert auf `127.0.0.1:8080`. RALF Core 0.2.0 und die kleine serverseitig gerenderte Weboberfläche bleiben ausschließlich auf `127.0.0.1:8090` erreichbar.
 
-Die Modellruntime ist llama.cpp `b10332`. Sie verwendet das geprüfte Modell `Qwen3-4B-Q4_K_M.gguf` aus `Qwen/Qwen3-4B-GGUF` im CPU-Betrieb. Die genaue Runtime- und Modellbindung steht in [`deploy/ralf-core/model-runtime.lock.toml`](deploy/ralf-core/model-runtime.lock.toml).
+Das Hauptmodell läuft in der dedizierten Ubuntu-26.04-GPU-VM 106 `ralf-model-gpu` auf `10.10.90.10/16`. Die vollständig durchgereichte RTX A5000 betreibt `Qwen/Qwen3-30B-A3B-GPTQ-Int4` mit vLLM 0.25.1 als `ralf-main`; die API auf Port 8000 ist per Gast-Firewall ausschließlich für VMID 100 freigegeben. Der FlashInfer-Sampler ist deaktiviert, sodass vLLM die native PyTorch-Sampling-Implementierung verwendet. Profil und reproduzierbare Bindungen stehen unter [`deploy/ralf-model/`](deploy/ralf-model/).
+
+Der bisherige llama.cpp-Dienst mit `Qwen3-4B-Q4_K_M.gguf` bleibt unverändert als manueller CPU-Fallback auf `127.0.0.1:8081` aktiv. Es gibt keine automatische Fallbackumschaltung.
 
 Conversation- und Message-Daten liegen in der eigenen PostgreSQL-Allocation `ralf`. Der Core greift ausschließlich per TLS und SCRAM-SHA-256 aus VMID 100 darauf zu. Ein realer, in der README inhaltlich nicht wiedergegebener Testdialog wurde gespeichert, nach genau einem Core-Dienstneustart wiedergefunden und erfolgreich fortgesetzt. CLI, Weboberfläche und Health-Endpunkt melden Datenbank und Modell als bereit.
 
-Der konkrete Fresh-Install-Pfad ist in [`scripts/bootstrap-ralf-core-simple.sh`](scripts/bootstrap-ralf-core-simple.sh) festgehalten. Das Skript ist weder Recovery- noch Upgradewerkzeug und darf nicht gegen den vorhandenen Zustand ausgeführt werden. RALF Core 0.1 kann ausschließlich sprechen sowie Conversation-Historie lesen und speichern. GPU-Beschleunigung, Tools, Skills, MCP, Langzeitgedächtnis, Vektorsuche, andere Dienste, LAN-Zugriff, DNS, TLS am Core und Backups bleiben zurückgestellt.
+Der GPU-Fresh-Install- und Umschaltpfad ist in [`scripts/bootstrap-ralf-model-gpu-vm-simple.sh`](scripts/bootstrap-ralf-model-gpu-vm-simple.sh) festgehalten. Das Skript ist weder Recovery- noch Upgradewerkzeug und darf nicht gegen den vorhandenen Zustand ausgeführt werden. RALF Core kann weiterhin ausschließlich sprechen sowie Conversation-Historie lesen und speichern. Die ausgewählten Embedding- und Reranker-Modelle sind noch nicht installiert; Qwen3.6-27B-Q4 bleibt ein ungeprüfter Upgrade-Kandidat. Vision, Sprache, LoRA, Unsloth, Tools, Skills, MCP, Langzeitgedächtnis, Vektorsuche, LAN-Zugriff, DNS, TLS am Core und Backups bleiben zurückgestellt.
 
 RALF entsteht transparent durch Vibe Coding: Menschen bestimmen Ziele, Entscheidungen und Grenzen; Coding-Agenten unterstützen die Umsetzung in kleinen, überprüfbaren Schritten.

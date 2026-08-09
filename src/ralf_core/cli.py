@@ -43,6 +43,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Core {__version__} ready")
             print(f"Database {'ready' if database.ready() else 'unavailable'}")
             print(f"Model {'ready' if model.health() else 'unavailable'}")
+            config = getattr(model, "config", None)
+            if config is not None:
+                print(f"Model provider {config.provider}")
+                print(f"Main model {config.model}")
+                print(f"Thinking enabled {'yes' if config.thinking is not False else 'no'}")
             print(f"Conversations {repository.count()}")
             return 0 if database.ready() and model.health() else 1
         if args.command == "ask":

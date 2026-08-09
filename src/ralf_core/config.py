@@ -25,6 +25,11 @@ class ModelConfig:
     max_tokens: int
     temperature: float
     top_p: float
+    provider: str = "openai_compatible"
+    api_key_file: Path | None = None
+    top_k: int | None = None
+    min_p: float | None = None
+    thinking: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -72,6 +77,11 @@ def load_config(path: str | Path | None = None) -> Config:
             base_url=model["base_url"].rstrip("/"), model=model["model"],
             timeout_seconds=int(model["timeout_seconds"]), max_tokens=int(model["max_tokens"]),
             temperature=float(model["temperature"]), top_p=float(model["top_p"]),
+            provider=model.get("provider", "openai_compatible"),
+            api_key_file=Path(model["api_key_file"]) if model.get("api_key_file") else None,
+            top_k=int(model["top_k"]) if "top_k" in model else None,
+            min_p=float(model["min_p"]) if "min_p" in model else None,
+            thinking=bool(model["thinking"]) if "thinking" in model else None,
         ),
         conversation=ConversationConfig(
             max_history_messages=int(conversation["max_history_messages"]),

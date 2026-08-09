@@ -29,6 +29,6 @@ class CliTests(unittest.TestCase):
         with redirect_stdout(output):
             result = cli.main(["status"])
         self.assertEqual(result, 0)
-        self.assertIn("Core 0.1.0 ready", output.getvalue())
+        self.assertIn("Core 0.2.0 ready", output.getvalue())
         self.assertIn("Conversations 0", output.getvalue())
         self.assertNotIn("password", output.getvalue().lower())

@@ -419,17 +419,17 @@ verify_and_converse() {
   local conversation_id
   pct exec "$RALF_VMID" -- runuser -u ralf-core -- /opt/ralf/core/venv/bin/ralf status
   conversation_id=$(pct exec "$RALF_VMID" -- runuser -u ralf-core -- \
-    /opt/ralf/core/venv/bin/ralf ask 'Hallo RALF. Wer bist du?' |
+    /opt/ralf/core/venv/bin/ralf ask 'Funktionstest: Stelle dich in einem kurzen Satz als lokalen Assistenten vor.' |
     sed -n 's/^Conversation-ID: //p')
   [[ $conversation_id =~ ^[0-9a-f-]{36}$ ]]
   pct exec "$RALF_VMID" -- runuser -u ralf-core -- /opt/ralf/core/venv/bin/ralf \
-    ask --conversation "$conversation_id" 'Was habe ich dich gerade gefragt?'
+    ask --conversation "$conversation_id" 'Funktionstest: Nenne das Thema meiner vorherigen Nachricht.'
   [[ $(pct exec "$POSTGRESQL_VMID" -- runuser -u postgres -- psql -XAt -d ralf \
     -c "SELECT count(*) FROM messages WHERE conversation_id='$conversation_id';") == 4 ]]
   pct exec "$RALF_VMID" -- systemctl restart ralf-core.service
   pct exec "$RALF_VMID" -- runuser -u ralf-core -- /opt/ralf/core/venv/bin/ralf show "$conversation_id"
   pct exec "$RALF_VMID" -- runuser -u ralf-core -- /opt/ralf/core/venv/bin/ralf \
-    ask --conversation "$conversation_id" 'Fasse unser bisheriges Gespräch in einem kurzen Satz zusammen.'
+    ask --conversation "$conversation_id" 'Funktionstest: Bestätige kurz, dass du den Gesprächskontext erhalten hast.'
   [[ $(pct exec "$POSTGRESQL_VMID" -- runuser -u postgres -- psql -XAt -d ralf \
     -c "SELECT count(*) FROM messages WHERE conversation_id='$conversation_id';") == 6 ]]
   pct exec "$RALF_VMID" -- curl -fsS http://127.0.0.1:8090/healthz
